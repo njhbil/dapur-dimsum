@@ -27,12 +27,11 @@ TypeScript sengaja versi 5: versi 7 gagal jalan di laptop ini.
 ## Sudah dicek
 - Tes logika dan build lolos.
 - Satu ronde level 1 dimainkan sampai hadiah lewat mode "Dibantu kakak".
+- Layar hadiah, serta peta dan layar bermain di lebar 360px.
 
 ## Belum dikerjakan
 - [ ] Coba mikrofon dengan suara asli, terutama level 1 (suku kata pendek sering salah dengar).
-- [ ] Lihat lagi layar hadiah setelah jarak tutup kukusan diperbaiki.
-- [ ] Cek tampilan peta dan layar bermain di HP (baru layar login yang dicek).
 - [ ] Deploy ke Vercel.
-- [ ] Belum ada git; `git init` kalau mau simpan riwayat.
+- Git sudah ada, remote `origin` di GitHub (branch `main`).
 
 Folder `../baca-dimsum` adalah versi awal HTML biasa, sudah tidak dipakai.
