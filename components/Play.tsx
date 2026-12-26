@@ -132,7 +132,8 @@ export default function Play({ round, helper, onMiss, onMastered, onFinish, onBa
       setListening(false);
     };
     session.current = listen({
-      maxMs: text.includes(" ") ? 15000 : 8000,
+      maxMs: text.includes(" ") ? 15000 : 6000,
+      quietMs: text.includes(" ") ? 2000 : 800,
       isDone: (heard) => judge(text, heard, isSyllable).status === "benar",
       onHear: (t) => say(t),
       onFinish: (heard) => {

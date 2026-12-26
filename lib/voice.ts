@@ -27,7 +27,7 @@ export function hush() {
 }
 
 // Tipe minimal untuk Web Speech API (belum ada di lib DOM TypeScript).
-type Results = ArrayLike<ArrayLike<{ transcript: string }>>;
+type Results = ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>;
 type Recognizer = {
   lang: string;
   continuous: boolean;
@@ -57,6 +57,8 @@ const ERRORS: Record<string, string> = {
 
 type Handlers = {
   maxMs: number;
+  /** Lama hening sebelum jawaban dinilai. */
+  quietMs: number;
   isDone: (heard: string[]) => boolean;
   onHear: (text: string) => void;
   onFinish: (heard: string[]) => void;
@@ -65,7 +67,7 @@ type Handlers = {
 
 export type Session = { finish: () => void; cancel: () => void };
 
-export function listen({ maxMs, isDone, onHear, onFinish, onError }: Handlers): Session | null {
+export function listen({ maxMs, quietMs, isDone, onHear, onFinish, onError }: Handlers): Session | null {
   const Recognition = getRecognition();
   if (!Recognition) {
     onError('Browser ini belum bisa mendengar. Buka di Google Chrome, atau nyalakan "Mode pendamping".');
@@ -108,7 +110,8 @@ export function listen({ maxMs, isDone, onHear, onFinish, onError }: Handlers): 
     if (isDone(heard)) return finish();
     onHear(best.trim());
     clearTimeout(silence);
-    silence = setTimeout(finish, 2200);
+    // Pengenal suara sudah yakin dengan hasilnya: tidak perlu menunggu selama itu.
+    silence = setTimeout(finish, all[all.length - 1].isFinal ? quietMs / 2 : quietMs);
   };
   r.onerror = ({ error }) => {
     if (error === "aborted") return;
