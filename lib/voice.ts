@@ -53,7 +53,7 @@ export const canListen = () => typeof window !== "undefined" && !!getRecognition
 const ERRORS: Record<string, string> = {
   "not-allowed": "Mikrofon belum diizinkan. Klik ikon di sebelah alamat web, lalu izinkan mikrofon.",
   "audio-capture": "Mikrofon tidak ketemu. Cek mikrofonnya ya.",
-  network: 'Butuh internet untuk mendengar. Cek sambungannya, atau nyalakan "Mode pendamping".',
+  network: "Pengenal suara Google tidak tersambung. Sementara, pendamping yang menilai.",
   "no-speech": "Belum kedengaran. Tekan lagi, bacanya agak keras.",
 };
 
@@ -64,7 +64,7 @@ type Handlers = {
   isDone: (heard: string[]) => boolean;
   onHear: (text: string) => void;
   onFinish: (heard: string[]) => void;
-  onError: (message: string) => void;
+  onError: (message: string, code?: string) => void;
 };
 
 /** release: tombol dilepas, anak sudah selesai bicara. */
@@ -123,7 +123,7 @@ export function listen({ maxMs, onReady, isDone, onHear, onFinish, onError }: Ha
   r.onerror = ({ error }) => {
     if (error === "aborted") return;
     cancel();
-    onError(ERRORS[error] ?? "Mikrofon sedang bermasalah. Coba tekan lagi.");
+    onError(ERRORS[error] ?? "Mikrofon sedang bermasalah. Coba tekan lagi.", error);
   };
   r.onend = finish;
 

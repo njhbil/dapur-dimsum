@@ -30,6 +30,7 @@ export default function Play({ round, helper, onMiss, onMastered, onFinish, onBa
   const [peeks, setPeeks] = useState(0);
   const [listening, setListening] = useState(false);
   const [pokes, setPokes] = useState(0);
+  const [unreachable, setUnreachable] = useState(false);
 
   const session = useRef<Session | null>(null);
   const points = useRef(0);
@@ -141,7 +142,8 @@ export default function Play({ round, helper, onMiss, onMastered, onFinish, onBa
         end();
         grade(judge(text, heard, isSyllable));
       },
-      onError: (t) => {
+      onError: (t, code) => {
+        if (code === "network") setUnreachable(true);
         end();
         say(t, "retry");
       },
@@ -273,7 +275,7 @@ export default function Play({ round, helper, onMiss, onMastered, onFinish, onBa
               <Icon name="sound" /> Caranya
             </button>
           </div>
-          {helper && (
+          {(helper || unreachable) && (
             <div className="row">
               <button className="btn" onClick={() => byHelper(false)}>
                 Belum tepat
