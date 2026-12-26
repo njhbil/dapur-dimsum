@@ -53,7 +53,7 @@ export const canListen = () => typeof window !== "undefined" && !!getRecognition
 const ERRORS: Record<string, string> = {
   "not-allowed": "Mikrofon belum diizinkan. Klik ikon di sebelah alamat web, lalu izinkan mikrofon.",
   "audio-capture": "Mikrofon tidak ketemu. Cek mikrofonnya ya.",
-  network: "Pengenal suara Google tidak tersambung. Sementara, pendamping yang menilai.",
+  network: "Mikrofon otomatis gagal. Dengarkan anaknya, lalu tekan tombol di bawah.",
   "no-speech": "Belum kedengaran. Tekan lagi, bacanya agak keras.",
 };
 
