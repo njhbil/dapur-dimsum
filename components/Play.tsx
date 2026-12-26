@@ -57,7 +57,7 @@ export default function Play({ round, helper, onMiss, onMastered, onFinish, onBa
 
   useEffect(() => {
     shownAt.current = Date.now();
-    const ajakan = helper ? "Ayo baca!" : "Tekan, lalu baca!";
+    const ajakan = helper ? "Ayo baca!" : "Tahan, lalu baca!";
     say(ajakan);
     if (index === 0) speak([ajakan], 0.95);
   }, [index, helper]);
@@ -125,15 +125,16 @@ export default function Play({ round, helper, onMiss, onMastered, onFinish, onBa
     }
   }
 
-  function toggleMic() {
-    if (session.current) return session.current.finish();
+  // Seperti pesan suara: tahan untuk bicara, lepas kalau sudah selesai.
+  function press() {
+    if (session.current) return;
     const end = () => {
       session.current = null;
       setListening(false);
     };
     session.current = listen({
-      maxMs: text.includes(" ") ? 15000 : 6000,
-      quietMs: text.includes(" ") ? 2000 : 800,
+      maxMs: text.includes(" ") ? 30000 : 10000,
+      onReady: () => say("Ngomong! Lalu lepas."),
       isDone: (heard) => judge(text, heard, isSyllable).status === "benar",
       onHear: (t) => say(t),
       onFinish: (heard) => {
@@ -147,8 +148,14 @@ export default function Play({ round, helper, onMiss, onMastered, onFinish, onBa
     });
     if (session.current) {
       setListening(true);
-      say("Mendengar...");
+      say("Tunggu...");
     }
+  }
+
+  function release() {
+    if (!session.current) return;
+    say("Sebentar...");
+    session.current.release();
   }
 
   function byHelper(correct: boolean) {
@@ -245,7 +252,21 @@ export default function Play({ round, helper, onMiss, onMastered, onFinish, onBa
             <button className="btn" onClick={() => setSplit(true)}>
               <Icon name="split" /> Penggal
             </button>
-            <button className={`mic${listening ? " listening" : ""}`} onClick={toggleMic} aria-label="Tekan lalu baca" aria-pressed={listening}>
+            <button className={`mic${listening ? " listening" : ""}`} aria-label="Tahan lalu baca" aria-pressed={listening}
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
+                press();
+              }}
+              onPointerUp={release}
+              onPointerCancel={release}
+              onContextMenu={(e) => e.preventDefault()}
+              onKeyDown={(e) => {
+                if ((e.key === " " || e.key === "Enter") && !e.repeat) press();
+              }}
+              onKeyUp={(e) => {
+                if (e.key === " " || e.key === "Enter") release();
+              }}
+            >
               <Icon name="mic" />
             </button>
             <button className="btn" onClick={teach}>

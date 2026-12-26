@@ -27,16 +27,18 @@ export function hush() {
 }
 
 // Tipe minimal untuk Web Speech API (belum ada di lib DOM TypeScript).
-type Results = ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>;
+type Results = ArrayLike<ArrayLike<{ transcript: string }>>;
 type Recognizer = {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
   maxAlternatives: number;
+  onaudiostart: (() => void) | null;
   onresult: ((e: { results: Results }) => void) | null;
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;
   start(): void;
+  stop(): void;
   abort(): void;
 };
 type RecognizerClass = new () => Recognizer;
@@ -57,17 +59,18 @@ const ERRORS: Record<string, string> = {
 
 type Handlers = {
   maxMs: number;
-  /** Lama hening sebelum jawaban dinilai. */
-  quietMs: number;
+  /** Mikrofon sudah benar-benar merekam. */
+  onReady: () => void;
   isDone: (heard: string[]) => boolean;
   onHear: (text: string) => void;
   onFinish: (heard: string[]) => void;
   onError: (message: string) => void;
 };
 
-export type Session = { finish: () => void; cancel: () => void };
+/** release: tombol dilepas, anak sudah selesai bicara. */
+export type Session = { release: () => void; cancel: () => void };
 
-export function listen({ maxMs, quietMs, isDone, onHear, onFinish, onError }: Handlers): Session | null {
+export function listen({ maxMs, onReady, isDone, onHear, onFinish, onError }: Handlers): Session | null {
   const Recognition = getRecognition();
   if (!Recognition) {
     onError('Browser ini belum bisa mendengar. Buka di Google Chrome, atau nyalakan "Mode pendamping".');
@@ -82,15 +85,15 @@ export function listen({ maxMs, quietMs, isDone, onHear, onFinish, onError }: Ha
   r.maxAlternatives = 5;
 
   let heard: string[] = [];
-  let silence: ReturnType<typeof setTimeout> | undefined;
+  let afterRelease: ReturnType<typeof setTimeout> | undefined;
   let closed = false;
 
   const cancel = () => {
     if (closed) return;
     closed = true;
     clearTimeout(limit);
-    clearTimeout(silence);
-    r.onresult = r.onerror = r.onend = null;
+    clearTimeout(afterRelease);
+    r.onaudiostart = r.onresult = r.onerror = r.onend = null;
     r.abort();
     Sound.duck(false);
   };
@@ -101,6 +104,13 @@ export function listen({ maxMs, quietMs, isDone, onHear, onFinish, onError }: Ha
     else onError(ERRORS["no-speech"]);
   };
   const limit = setTimeout(finish, maxMs);
+  // stop() masih mengirim hasil terakhir lalu memanggil onend; batas waktu untuk jaga-jaga.
+  const release = () => {
+    if (closed) return;
+    r.stop();
+    afterRelease = setTimeout(finish, 1500);
+  };
+  r.onaudiostart = onReady;
 
   r.onresult = ({ results }) => {
     const all = Array.from(results);
@@ -109,9 +119,6 @@ export function listen({ maxMs, quietMs, isDone, onHear, onFinish, onError }: Ha
     heard = [best, ...Array.from(all[all.length - 1]).map((a) => `${earlier} ${a.transcript}`)];
     if (isDone(heard)) return finish();
     onHear(best.trim());
-    clearTimeout(silence);
-    // Pengenal suara sudah yakin dengan hasilnya: tidak perlu menunggu selama itu.
-    silence = setTimeout(finish, all[all.length - 1].isFinal ? quietMs / 2 : quietMs);
   };
   r.onerror = ({ error }) => {
     if (error === "aborted") return;
@@ -127,5 +134,5 @@ export function listen({ maxMs, quietMs, isDone, onHear, onFinish, onError }: Ha
     onError("Tunggu sebentar, lalu tekan lagi.");
     return null;
   }
-  return { finish, cancel };
+  return { release, cancel };
 }
