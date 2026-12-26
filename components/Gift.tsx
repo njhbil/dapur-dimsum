@@ -1,7 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Friend } from "@/lib/data";
 import { Sound } from "@/lib/sound";
+import { speak } from "@/lib/voice";
 import { FriendCard, Stars } from "./art";
 
 const COLORS = ["#e5533d", "#ffc61a", "#3f9d6b", "#6db7f2", "#ff9eb0"];
@@ -10,12 +11,14 @@ export default function Gift({ stars, friends, onAgain, onBack }: { stars: numbe
   const [open, setOpen] = useState(false);
   const names = friends.map((f) => f.name).join(" dan ");
   const text = !stars
-    ? "Main sekali lagi, pasti bisa. Momo temani."
+    ? "Ayo coba lagi!"
     : open
       ? `Teman baru: ${names}!`
       : friends.length
-        ? "Ada hadiah! Tekan kukusannya untuk membuka."
-        : "Kamu sudah hebat. Raih 3 bintang atau buka level baru untuk teman baru.";
+        ? "Buka hadiahnya!"
+        : "Hebat!";
+
+  useEffect(() => speak([text], 0.95), [text]);
 
   return (
     <section className="screen">

@@ -54,6 +54,30 @@ function play(notes: number[], gap: number, type: OscillatorType = "triangle") {
   notes.forEach((n, i) => tone(n, ctx!.currentTime + i * gap, 0.35, 0.18, type, ctx!.destination));
 }
 
+/** Nada meluncur dan bergoyang, untuk bunyi kartun. */
+function slide(from: number, to: number, length: number, wobble = 0) {
+  if (!ctx) return;
+  const at = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.frequency.setValueAtTime(from, at);
+  osc.frequency.exponentialRampToValueAtTime(to, at + length);
+  if (wobble) {
+    const lfo = ctx.createOscillator();
+    const depth = ctx.createGain();
+    lfo.frequency.value = 18;
+    depth.gain.value = wobble;
+    lfo.connect(depth).connect(osc.frequency);
+    lfo.start(at);
+    lfo.stop(at + length);
+  }
+  gain.gain.setValueAtTime(0.2, at);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(at);
+  osc.stop(at + length);
+}
+
 export const Sound = {
   /** Harus dipanggil dari klik pengguna. */
   start() {
@@ -77,7 +101,8 @@ export const Sound = {
     apply();
   },
   correct: () => play([72, 76, 79, 84], 0.09),
-  wrong: () => play([64, 60], 0.16, "sine"),
+  wrong: () => slide(420, 140, 0.45, 40),
+  boing: () => slide(180, 620, 0.35, 60),
   fanfare: () => play([72, 72, 79, 76, 79, 84, 88], 0.13),
-  squish: () => play([55, 67, 62], 0.06, "sine"),
+  squish: () => slide(700, 220, 0.25, 90),
 };

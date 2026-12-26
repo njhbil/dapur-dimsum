@@ -6,7 +6,7 @@ import { Sound } from "@/lib/sound";
 import { hush, listen, speak, type Session } from "@/lib/voice";
 import { Dimsum, Icon, type Mood } from "./art";
 
-const PRAISE = ["Hebat!", "Pintar sekali!", "Keren!", "Mantap!", "Wah, lancar!", "Momo bangga!"];
+const PRAISE = ["Hebat!", "Pintar sekali!", "Keren!", "Mantap!", "Wah, lancar!", "Momo bangga!", "Yeay, nyam nyam!", "Jago banget!"];
 
 export type Round = { level: number; flash: boolean; items: string[] };
 
@@ -29,6 +29,7 @@ export default function Play({ round, helper, onMiss, onMastered, onFinish, onBa
   const [concealed, setConcealed] = useState(false);
   const [peeks, setPeeks] = useState(0);
   const [listening, setListening] = useState(false);
+  const [pokes, setPokes] = useState(0);
 
   const session = useRef<Session | null>(null);
   const points = useRef(0);
@@ -42,6 +43,12 @@ export default function Play({ round, helper, onMiss, onMastered, onFinish, onBa
 
   const say = (t: string, tone = "") => setMessage({ text: t, tone });
 
+  // Tampil sekaligus dibacakan, untuk anak yang belum lancar membaca.
+  function tell(t: string, tone: string) {
+    say(t, tone);
+    speak([t], 0.95);
+  }
+
   function stopListening() {
     session.current?.cancel();
     session.current = null;
@@ -50,7 +57,9 @@ export default function Play({ round, helper, onMiss, onMastered, onFinish, onBa
 
   useEffect(() => {
     shownAt.current = Date.now();
-    say(helper ? "Baca yang keras, biar pendamping dengar." : "Tekan mikrofon, lalu baca.");
+    const ajakan = helper ? "Ayo baca!" : "Tekan, lalu baca!";
+    say(ajakan);
+    if (index === 0) speak([ajakan], 0.95);
   }, [index, helper]);
 
   // Baca Kilat: kata disembunyikan setelah sebentar.
@@ -81,7 +90,7 @@ export default function Play({ round, helper, onMiss, onMastered, onFinish, onBa
   function complete(correct: boolean, t: string, tone: string) {
     setDone((d) => [...d, correct]);
     setConcealed(false);
-    say(t, tone);
+    tell(t, tone);
   }
 
   function grade(result: Verdict) {
@@ -103,16 +112,15 @@ export default function Play({ round, helper, onMiss, onMastered, onFinish, onBa
     setTries(attempt);
     if (!text.includes(" ") && text.length > 2) onMiss(text);
     Sound.wrong();
-    if (attempt >= 4) return complete(false, "Tidak apa-apa. Nanti kita latih lagi ya.", "retry");
+    if (attempt >= 4) return complete(false, "Tidak apa-apa.", "retry");
 
     if (result.status === "eja") {
       setSplit(true);
-      say("Bunyinya sudah betul! Sekarang sambung jadi satu, jangan putus.", "retry");
+      tell("Sambung jadi satu!", "retry");
     } else if (attempt === 1) {
-      const heard = result.heard.trim();
-      say(heard ? `Belum pas. Aku dengar "${heard}". Coba lagi ya.` : "Belum pas. Coba lagi ya.", "retry");
+      tell("Coba lagi!", "retry");
     } else {
-      say("Dengarkan caranya, lalu tirukan.", "retry");
+      say("Tirukan ya!", "retry");
       teach();
     }
   }
@@ -126,7 +134,7 @@ export default function Play({ round, helper, onMiss, onMastered, onFinish, onBa
     session.current = listen({
       maxMs: text.includes(" ") ? 15000 : 8000,
       isDone: (heard) => judge(text, heard, isSyllable).status === "benar",
-      onHear: (t) => say(`Aku dengar: ${t}`),
+      onHear: (t) => say(t),
       onFinish: (heard) => {
         end();
         grade(judge(text, heard, isSyllable));
@@ -138,7 +146,7 @@ export default function Play({ round, helper, onMiss, onMastered, onFinish, onBa
     });
     if (session.current) {
       setListening(true);
-      say("Aku mendengarkan...");
+      say("Mendengar...");
     }
   }
 
@@ -207,9 +215,20 @@ export default function Play({ round, helper, onMiss, onMastered, onFinish, onBa
       </div>
 
       <div className="talk">
-        <div className="buddy">
-          <Dimsum friend={buddy} mood={mood} />
-        </div>
+        <button
+          type="button"
+          className="buddy"
+          aria-label={`Colek ${buddy.name}`}
+          onClick={() => {
+            if (listening) return;
+            Sound.boing();
+            setPokes((n) => n + 1);
+          }}
+        >
+          <span key={pokes} className={pokes ? "squish" : ""}>
+            <Dimsum friend={buddy} mood={mood} />
+          </span>
+        </button>
         <p className={`feedback ${message.tone}`} role="status">
           {message.text}
         </p>

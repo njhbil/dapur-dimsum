@@ -6,7 +6,7 @@ import Play, { type Round } from "@/components/Play";
 import { FRIENDS, LEVELS, type Friend } from "@/lib/data";
 import { Sound } from "@/lib/sound";
 import { lastName, loadPlayer, savePlayer, type Player } from "@/lib/store";
-import { canListen } from "@/lib/voice";
+import { canListen, speak } from "@/lib/voice";
 
 const PER_ROUND = 8;
 const shuffle = <T,>(list: T[]) =>
@@ -41,6 +41,8 @@ export default function Home() {
     if (!clean) return;
     setPlayer(loadPlayer(clean, !canListen()));
     Sound.start();
+    Sound.boing();
+    speak([`Halo ${clean}! Pilih yang ada panahnya!`], 0.95);
     toMap();
   }
 
@@ -97,7 +99,6 @@ export default function Home() {
             ))}
           </div>
           <h1>Dapur Dimsum</h1>
-          <p>Latihan membaca lancar, dari mengeja sampai satu kalimat utuh.</p>
           <form className="panel login" onSubmit={login}>
             <label htmlFor="name">Siapa namamu?</label>
             <input id="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={14} autoComplete="off" placeholder="Tulis namamu" required />
@@ -129,7 +130,6 @@ export default function Home() {
                     <b>
                       {i + 1}. {level.name}
                     </b>
-                    <small>{open ? level.hint : "Selesaikan level sebelumnya"}</small>
                     <Stars count={player.stars[i] ?? 0} />
                   </span>
                 </button>
@@ -139,11 +139,10 @@ export default function Home() {
           <button className="btn primary" disabled={unlocked < 1} onClick={() => start(Math.min(unlocked, LEVELS.length - 1), true)}>
             Baca Kilat
           </button>
-          <p>{unlocked < 1 ? "Terbuka setelah level 1" : "Kata muncul sebentar, lalu sembunyi"}</p>
           <label className="helper">
             <input type="checkbox" checked={player.helper} onChange={(e) => setPlayer({ ...player, helper: e.target.checked })} />
             <span>
-              <b>Mode pendamping</b> Orang dewasa yang menilai, kalau mikrofon salah dengar.
+              <b>Mode pendamping</b>
             </span>
           </label>
         </section>
@@ -169,7 +168,7 @@ export default function Home() {
         <section className="screen">
           <h1>Teman slimeku</h1>
           <p>
-            {player.friends} dari {FRIENDS.length} teman. Tekan untuk memencet slime!
+            {player.friends} / {FRIENDS.length}
           </p>
           <div className="grid">
             {FRIENDS.map((f, i) => (
