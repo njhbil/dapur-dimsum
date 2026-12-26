@@ -97,7 +97,7 @@ export default function Home() {
             ))}
           </div>
           <h1>Dapur Dimsum</h1>
-          <p>Baca dengan lancar, kumpulkan teman slime!</p>
+          <p>Latihan membaca lancar, dari mengeja sampai satu kalimat utuh.</p>
           <form className="panel login" onSubmit={login}>
             <label htmlFor="name">Siapa namamu?</label>
             <input id="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={14} autoComplete="off" placeholder="Tulis namamu" required />
@@ -143,7 +143,7 @@ export default function Home() {
           <label className="helper">
             <input type="checkbox" checked={player.helper} onChange={(e) => setPlayer({ ...player, helper: e.target.checked })} />
             <span>
-              <b>Dibantu kakak</b> Kakak yang menilai, kalau mikrofon salah dengar.
+              <b>Mode pendamping</b> Orang dewasa yang menilai, kalau mikrofon salah dengar.
             </span>
           </label>
         </section>

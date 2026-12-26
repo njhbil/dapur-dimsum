@@ -7,7 +7,7 @@ const baloo = Baloo_2({ subsets: ["latin"], weight: ["600", "800"], variable: "-
 
 export const metadata: Metadata = {
   title: "Dapur Dimsum: Ayo Lancar Membaca",
-  description: "Game belajar membaca untuk anak, dengan teman slime dimsum.",
+  description: "Latihan membaca lancar untuk anak yang sudah bisa mengeja: koreksi suara, contoh bacaan, dan level bertahap.",
 };
 export const viewport: Viewport = { themeColor: "#1f6f5c" };
 

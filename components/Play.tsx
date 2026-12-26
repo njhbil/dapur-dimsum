@@ -50,7 +50,7 @@ export default function Play({ round, helper, onMiss, onMastered, onFinish, onBa
 
   useEffect(() => {
     shownAt.current = Date.now();
-    say(helper ? "Baca yang keras, biar kakak dengar." : "Tekan mikrofon, lalu baca.");
+    say(helper ? "Baca yang keras, biar pendamping dengar." : "Tekan mikrofon, lalu baca.");
   }, [index, helper]);
 
   // Baca Kilat: kata disembunyikan setelah sebentar.

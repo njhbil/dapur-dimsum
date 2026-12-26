@@ -51,7 +51,7 @@ export const canListen = () => typeof window !== "undefined" && !!getRecognition
 const ERRORS: Record<string, string> = {
   "not-allowed": "Mikrofon belum diizinkan. Klik ikon di sebelah alamat web, lalu izinkan mikrofon.",
   "audio-capture": "Mikrofon tidak ketemu. Cek mikrofonnya ya.",
-  network: 'Butuh internet untuk mendengar. Cek sambungannya, atau nyalakan "Dibantu kakak".',
+  network: 'Butuh internet untuk mendengar. Cek sambungannya, atau nyalakan "Mode pendamping".',
   "no-speech": "Belum kedengaran. Tekan lagi, bacanya agak keras.",
 };
 
@@ -68,7 +68,7 @@ export type Session = { finish: () => void; cancel: () => void };
 export function listen({ maxMs, isDone, onHear, onFinish, onError }: Handlers): Session | null {
   const Recognition = getRecognition();
   if (!Recognition) {
-    onError('Browser ini belum bisa mendengar. Buka di Google Chrome, atau nyalakan "Dibantu kakak".');
+    onError('Browser ini belum bisa mendengar. Buka di Google Chrome, atau nyalakan "Mode pendamping".');
     return null;
   }
   hush();

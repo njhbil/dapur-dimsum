@@ -1,7 +1,7 @@
 # Catatan lanjutan: Dapur Dimsum
 
 ## Tujuan
-Game untuk adik (mau naik kelas 2) yang masih mengeja dan belum lancar membaca. Dia suka slime dan dimsum. Anak menjawab dengan suara, game memberi tahu kalau salah dan mencontohkan caranya. Ada level, login dummy, hadiah, dan musik. Target deploy: Vercel.
+Game untuk anak usia awal SD yang sudah bisa mengeja tetapi belum lancar membaca. Tema slime dan dimsum. Tampilan dan teksnya untuk umum, bukan untuk satu anak tertentu. Anak menjawab dengan suara, game memberi tahu kalau salah dan mencontohkan caranya. Ada level, login dummy, hadiah, dan musik. Target deploy: Vercel.
 
 Balas pemilik proyek dalam bahasa Indonesia santai.
 
@@ -26,7 +26,7 @@ TypeScript sengaja versi 5: versi 7 gagal jalan di laptop ini.
 
 ## Sudah dicek
 - Tes logika dan build lolos.
-- Satu ronde level 1 dimainkan sampai hadiah lewat mode "Dibantu kakak".
+- Satu ronde level 1 dimainkan sampai hadiah lewat mode "Mode pendamping".
 - Layar hadiah, serta peta dan layar bermain di lebar 360px.
 
 ## Belum dikerjakan
